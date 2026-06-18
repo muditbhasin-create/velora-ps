@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Velora PS — Director Case Study</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,700;1,400;1,700&display=swap');
+
+:root {
+  --sidebar-bg:  #111827;
+  --header-bg:   #1F2937;
+  --purple:      #7C3AED;
+  --purple-l:    #A78BFA;
+  --purple-bg:   #F5F3FF;
+  --purple-br:   #DDD6FE;
+  --bg:          #F7F8FA;
+  --surface:     #FFFFFF;
+  --border:      #E4E2DC;
+  --border-2:    #D0CEC8;
+  --text:        #111827;
+  --text-2:      #4B5563;
+  --text-3:      #9CA3AF;
+  --green:       #059669;
+  --green-bg:    #ECFDF5;
+  --green-br:    #A7F3D0;
+  --amber:       #B45309;
+  --amber-bg:    #FFFBEB;
+  --amber-br:    #FDE68A;
+  --amber-dot:   #F59E0B;
+  --red:         #DC2626;
+  --red-bg:      #FEF2F2;
+  --red-br:      #FECACA;
+  --teal:        #0D9488;
+  --teal-bg:     #F0FDFA;
+  --teal-br:     #99F6E4;
+  --shadow-sm:   0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow:      0 2px 8px rgba(0,0,0,0.08), 0 1px 3px rgba(0,0,0,0.04);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+html, body { width:100%; height:100%; background:var(--bg); font-family:'Inter',sans-serif; color:var(--text); overflow:hidden; }
+
+.shell { display:flex; width:100vw; height:100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  width:200px; flex-shrink:0;
+  background:var(--sidebar-bg);
+  display:flex; flex-direction:column;
+  border-right:1px solid rgba(255,255,255,0.06);
+  z-index:10;
+}
+.sidebar-logo { padding:22px 18px 20px; border-bottom:1px solid rgba(255,255,255,0.07); }
+.sidebar-logo-title { font-size:12.5px; font-weight:700; color:#fff; line-height:1.35; }
+.sidebar-logo-sub { font-size:10px; color:rgba(255,255,255,0.35); margin-top:3px; }
+.nav-section { padding:12px 0 4px; flex:1; }
+.nav-item {
+  display:flex; align-items:center; gap:9px;
+  padding:11px 18px; font-size:11.5px; font-weight:500;
+  color:rgba(255,255,255,0.38); cursor:pointer;
+  border-left:3px solid transparent; transition:all 0.15s; line-height:1.3;
+}
+.nav-item:hover { color:rgba(255,255,255,0.7); background:rgba(255,255,255,0.04); border-left-color:rgba(167,139,250,0.3); }
+.nav-item.active { color:#fff; background:rgba(124,58,237,0.18); border-left-color:var(--purple-l); }
+.nav-dot { width:5px; height:5px; border-radius:50%; background:rgba(255,255,255,0.2); flex-shrink:0; }
+.nav-item.active .nav-dot { background:var(--purple-l); }
+.sidebar-footer { padding:14px 18px; border-top:1px solid rgba(255,255,255,0.07); font-size:10.5px; color:rgba(255,255,255,0.28); line-height:1.55; }
+.sidebar-footer strong { color:rgba(255,255,255,0.5); font-weight:600; }
+
+/* MAIN */
+.main { flex:1; display:flex; flex-direction:column; overflow:hidden; min-width:0; }
+
+/* HEADER */
+.header {
+  background:var(--header-bg); padding:14px 36px;
+  display:flex; align-items:center; justify-content:space-between;
+  flex-shrink:0; border-bottom:1px solid rgba(255,255,255,0.06);
+}
+.header-title { font-size:13.5px; font-weight:700; color:#fff; }
+.header-sub { font-size:10.5px; color:rgba(255,255,255,0.38); margin-top:2px; }
+.header-stats { display:flex; align-items:center; border-left:1px solid rgba(255,255,255,0.12); padding-left:28px; }
+.hstat { text-align:center; padding:0 18px; border-right:1px solid rgba(255,255,255,0.08); }
+.hstat:last-child { border-right:none; padding-right:0; }
+.hstat-val { font-family:'Playfair Display',serif; font-size:20px; font-weight:700; color:var(--purple-l); line-height:1; }
+.hstat-label { font-size:9px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.35); margin-top:3px; }
+
+/* SLIDES */
+.slide { display:none; flex:1; overflow:hidden; flex-direction:column; }
+.slide.active { display:flex; }
+.content { flex:1; padding:24px 36px 36px; overflow-y:auto; }
+.content::-webkit-scrollbar { width:4px; }
+.content::-webkit-scrollbar-thumb { background:var(--border-2); border-radius:2px; }
+
+/* TYPOGRAPHY */
+.hero {
+  font-family:'Playfair Display',serif;
+  font-size:52px; font-weight:700;
+  line-height:1.05; color:var(--text);
+  margin-bottom:14px; max-width:600px;
+}
+.hero em { font-style:italic; color:var(--purple); }
+.slide-title {
+  font-family:'Playfair Display',serif;
+  font-size:32px; font-weight:700;
+  color:var(--text); line-height:1.1; margin-bottom:4px;
+}
+.slide-sub { font-size:13px; color:var(--text-2); line-height:1.55; margin-bottom:20px; max-width:760px; }
+.tension { font-size:13px; font-weight:500; color:var(--text-2); line-height:1.6; margin-bottom:24px; padding-left:14px; border-left:3px solid var(--purple-br); max-width:480px; }
+
+/* QUOTE — Inter not Playfair */
+.quote {
+  font-family:'Inter',sans-serif;
+  font-size:13.5px; font-weight:500;
+  color:var(--text); line-height:1.65;
+  font-style:normal;
+}
+.quote-sm {
+  font-family:'Inter',sans-serif;
+  font-size:12.5px; font-weight:500;
+  color:var(--text); line-height:1.6;
+}
+
+.sh { font-size:10px; font-weight:700; letter-spacing:0.13em; text-transform:uppercase; color:var(--text-3); margin-bottom:10px; padding-bottom:6px; border-bottom:1px solid var(--border); }
+
+/* LAYOUTS */
+.g2 { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+.g2-55 { display:grid; grid-template-columns:1.1fr 1fr; gap:28px; }
+.g3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; }
+.g4 { display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:12px; }
+.g5 { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; }
+.col { display:flex; flex-direction:column; gap:12px; }
+
+/* CARDS */
+.card { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:13px 15px; box-shadow:var(--shadow-sm); }
+.card-sm { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:10px 12px; box-shadow:var(--shadow-sm); }
+.card-purple { background:var(--purple-bg); border:1px solid var(--purple-br); border-radius:10px; padding:13px 15px; }
+.card-green { background:var(--green-bg); border:1px solid var(--green-br); border-radius:10px; padding:13px 15px; }
+.card-teal { background:var(--teal-bg); border:1px solid var(--teal-br); border-radius:10px; padding:13px 15px; }
+.card-amber { background:var(--amber-bg); border:1px solid var(--amber-br); border-radius:10px; padding:13px 15px; }
+
+/* NORTH STAR BANNER */
+.ns-banner {
+  background:var(--purple-bg); border:1px solid var(--purple-br);
+  border-left:4px solid var(--purple);
+  border-radius:0 8px 8px 0;
+  padding:12px 16px;
+  font-size:13px; font-weight:500;
+  color:var(--text); line-height:1.6;
+}
+
+/* CS CARDS */
+.cs-cards { display:flex; flex-direction:column; gap:8px; margin-bottom:20px; }
+.cs-card {
+  background:var(--surface); border:1px solid var(--border);
+  border-left:3px solid var(--purple-br);
+  border-radius:0 10px 10px 0;
+  padding:12px 15px; display:flex; gap:12px; align-items:flex-start;
+  box-shadow:var(--shadow-sm); transition:border-left-color 0.15s, box-shadow 0.15s;
+}
+.cs-card:hover { border-left-color:var(--purple); box-shadow:var(--shadow); }
+.cs-num { font-family:'Playfair Display',serif; font-size:20px; font-weight:700; color:var(--purple-br); line-height:1; width:26px; flex-shrink:0; margin-top:2px; }
+.cs-tag { font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:0.14em; color:var(--purple); display:block; margin-bottom:2px; }
+.cs-title { font-size:12.5px; font-weight:700; color:var(--text); margin-bottom:2px; }
+.cs-desc { font-size:11px; color:var(--text-2); line-height:1.5; }
+
+/* SCORECARD */
+.scorecard { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:18px; }
+.sc-cell { background:var(--purple-bg); border:1px solid var(--purple-br); border-top:3px solid var(--purple); border-radius:0 0 9px 9px; padding:10px 12px; box-shadow:var(--shadow-sm); }
+.sc-dim { font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:var(--purple); margin-bottom:4px; }
+.sc-metric { font-size:11px; color:var(--text-2); line-height:1.45; }
+
+/* TABLE */
+.tbl-wrap { border-radius:10px; overflow:hidden; border:1px solid var(--border); box-shadow:var(--shadow-sm); }
+.tbl { width:100%; border-collapse:collapse; font-size:11px; }
+.tbl thead { background:var(--header-bg); }
+.tbl th { padding:8px 12px; text-align:left; font-size:9.5px; font-weight:600; letter-spacing:0.1em; text-transform:uppercase; color:rgba(255,255,255,0.5); }
+.tbl tbody tr { background:var(--surface); border-bottom:1px solid var(--border); }
+.tbl tbody tr:nth-child(even) { background:var(--bg); }
+.tbl tbody tr:last-child { border-bottom:none; }
+.tbl td { padding:7px 12px; color:var(--text-2); line-height:1.4; vertical-align:top; }
+.tbl td:first-child { color:var(--text); font-weight:500; }
+
+/* TAGS */
+.tag { display:inline-flex; align-items:center; padding:2px 8px; border-radius:100px; font-size:10px; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; }
+.tag-p { background:var(--purple-bg); color:var(--purple); border:1px solid var(--purple-br); }
+.tag-g { background:var(--green-bg); color:var(--green); border:1px solid var(--green-br); }
+.tag-a { background:var(--amber-bg); color:var(--amber); border:1px solid var(--amber-br); }
+.tag-r { background:var(--red-bg); color:var(--red); border:1px solid var(--red-br); }
+
+/* STATUS DOTS */
+.dot-g, .dot-a { display:inline-flex; align-items:center; gap:6px; }
+.dot-g::before { content:''; display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--green); flex-shrink:0; }
+.dot-a::before { content:''; display:inline-block; width:7px; height:7px; border-radius:50%; background:var(--amber-dot); flex-shrink:0; }
+
+/* LEVER */
+.lever {
+  background:var(--surface); border:1px solid var(--border);
+  border-left:3px solid var(--purple-br);
+  border-radius:0 10px 10px 0;
+  padding:11px 14px; display:flex; gap:12px;
+  box-shadow:var(--shadow-sm); margin-bottom:7px;
+  transition:border-left-color 0.15s;
+}
+.lever:hover { border-left-color:var(--purple); }
+.lever-n { font-family:'Playfair Display',serif; font-size:24px; font-weight:700; color:var(--purple-br); width:28px; flex-shrink:0; line-height:1; margin-top:2px; }
+.lever-body { flex:1; }
+.lever-title { font-size:12.5px; font-weight:700; color:var(--text); margin-bottom:2px; }
+.lever-why { font-size:9.5px; color:var(--purple); font-weight:700; margin-bottom:3px; text-transform:uppercase; letter-spacing:0.07em; }
+.lever-desc { font-size:11px; color:var(--text-2); line-height:1.5; }
+.lever-impact { font-family:'Playfair Display',serif; font-size:17px; font-weight:700; color:var(--green); margin-top:3px; }
+
+/* PPT LEVER CARDS — compressed */
+.ppt-lever { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:11px 13px; box-shadow:var(--shadow-sm); }
+.ppt-lever-tag { font-size:9px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:var(--purple); margin-bottom:3px; }
+.ppt-lever-title { font-size:12.5px; font-weight:700; color:var(--text); margin-bottom:4px; }
+.ppt-lever-desc { font-size:11px; color:var(--text-2); line-height:1.5; }
+.ppt-lever-why { font-size:10.5px; font-weight:600; color:var(--purple); margin-top:4px; }
+
+/* MVP */
+.mvp { display:flex; gap:9px; align-items:flex-start; padding:9px 11px; background:var(--surface); border:1px solid var(--border); border-radius:8px; box-shadow:var(--shadow-sm); margin-bottom:6px; }
+.mvp-n { width:19px; height:19px; background:var(--purple); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:9.5px; font-weight:700; color:#fff; flex-shrink:0; margin-top:1px; }
+.mvp-t { font-size:11.5px; font-weight:600; color:var(--text); margin-bottom:1px; }
+.mvp-d { font-size:10.5px; color:var(--text-2); line-height:1.4; }
+
+/* KPI */
+.kpi { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:12px; text-align:center; box-shadow:var(--shadow-sm); }
+.kpi-v { font-family:'Playfair Display',serif; font-size:26px; font-weight:700; color:var(--purple); line-height:1; margin-bottom:4px; }
+.kpi-m { font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-3); margin-bottom:3px; }
+.kpi-t { font-size:10px; color:var(--text-3); }
+
+/* PROGRESS */
+.pbar { height:3px; background:var(--border); border-radius:2px; margin-top:4px; overflow:hidden; }
+.pfill { height:100%; border-radius:2px; background:linear-gradient(90deg, var(--purple), var(--purple-l)); }
+
+/* BOLD QUOTE */
+.bq { border-left:3px solid var(--purple); padding:11px 14px; background:var(--purple-bg); border-radius:0 8px 8px 0; font-size:12.5px; color:var(--text-2); line-height:1.6; }
+.bq strong { color:var(--text); }
+
+/* SKILL */
+.skill { background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:10px 11px; box-shadow:var(--shadow-sm); }
+.skill-t { font-size:11px; font-weight:700; color:var(--text); margin-bottom:2px; }
+.skill-d { font-size:10.5px; color:var(--text-2); line-height:1.4; }
+.skill-s { font-size:10.5px; font-weight:600; color:var(--green); margin-top:4px; }
+
+/* ADOPT */
+.adopt { background:var(--surface); border:1px solid var(--border); border-radius:9px; padding:11px 12px; box-shadow:var(--shadow-sm); }
+.adopt-num { width:20px; height:20px; background:var(--purple); border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:9.5px; font-weight:700; color:#fff; margin-bottom:6px; }
+.adopt-t { font-size:11.5px; font-weight:700; color:var(--text); margin-bottom:3px; }
+.adopt-d { font-size:10.5px; color:var(--text-2); line-height:1.45; }
+
+/* PIONEER */
+.pioneer { background:var(--amber-bg); border:1px solid var(--amber-br); border-radius:10px; padding:12px 14px; }
+.pioneer-l { font-size:10px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--amber); margin-bottom:4px; }
+.pioneer-t { font-size:12.5px; font-weight:700; color:var(--text); margin-bottom:3px; }
+.pioneer-d { font-size:11px; color:var(--text-2); line-height:1.5; }
+
+/* CONNECT */
+.connect-wrap { display:grid; grid-template-columns:1fr 28px 1fr 28px 1fr; align-items:center; margin-bottom:18px; }
+.connect-box { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:14px; text-align:center; box-shadow:var(--shadow-sm); }
+.connect-num { font-family:'Playfair Display',serif; font-size:28px; font-weight:700; color:var(--purple-br); line-height:1; margin-bottom:5px; }
+.connect-title { font-size:12.5px; font-weight:700; color:var(--text); margin-bottom:3px; }
+.connect-desc { font-size:11px; color:var(--text-2); line-height:1.4; }
+.connect-arr { text-align:center; color:var(--purple-br); font-size:18px; }
+
+/* RISK */
+.risk-hd { display:grid; grid-template-columns:2.5fr 0.6fr 2fr; gap:10px; padding:4px 10px; font-size:9.5px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--text-3); margin-bottom:3px; }
+.risk-row { display:grid; grid-template-columns:2.5fr 0.6fr 2fr; gap:10px; padding:8px 10px; background:var(--surface); border:1px solid var(--border); border-radius:7px; margin-bottom:4px; font-size:11px; align-items:start; box-shadow:var(--shadow-sm); }
+
+/* SUCCESS */
+.success-item { display:flex; gap:9px; align-items:flex-start; padding:9px 11px; background:var(--surface); border:1px solid var(--border); border-radius:8px; box-shadow:var(--shadow-sm); margin-bottom:5px; }
+.check { color:var(--green); font-size:13px; flex-shrink:0; margin-top:1px; }
+.si-t { font-size:11.5px; font-weight:600; color:var(--text); margin-bottom:1px; }
+.si-d { font-size:10.5px; color:var(--text-2); line-height:1.4; }
+
+/* DAY CARD */
+.day { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:13px; box-shadow:var(--shadow-sm); position:relative; }
+.day.hl { border-color:var(--purple-br); background:var(--purple-bg); }
+.day-n { font-family:'Playfair Display',serif; font-size:24px; font-weight:700; color:var(--border-2); position:absolute; top:9px; right:11px; line-height:1; }
+.day.hl .day-n { color:var(--purple-br); }
+.day-t { font-size:9.5px; font-weight:700; color:var(--purple); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:7px; padding-right:28px; }
+.day-items { font-size:11px; color:var(--text-2); line-height:1.65; }
+.day-items span { color:var(--purple); margin-right:3px; }
+
+/* TL STRIP */
+.tl-strip { display:grid; grid-template-columns:1fr 1fr 1fr; gap:9px; }
+.tl-phase { background:var(--surface); border:1px solid var(--border); border-radius:9px; padding:11px; box-shadow:var(--shadow-sm); }
+.tl-head { font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:var(--purple); margin-bottom:7px; padding-bottom:5px; border-bottom:1px solid var(--border); }
+.tl-item { font-size:10.5px; color:var(--text-2); line-height:1.65; display:flex; gap:5px; }
+.tl-item::before { content:'→'; color:var(--purple-l); flex-shrink:0; }
+
+/* MISSION */
+.mission { background:var(--teal-bg); border:1px solid var(--teal-br); border-radius:10px; padding:14px; }
+.mission-l { font-size:9.5px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--teal); margin-bottom:6px; }
+
+.velora-note { font-size:11px; color:var(--text-3); margin-top:4px; }
+.velora-note strong { color:var(--text-2); font-weight:600; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-title">PS Director<br>Case Study</div>
+      <div class="sidebar-logo-sub">Velora · June 2026</div>
+    </div>
+    <div class="nav-section" id="nav">
+      <div class="nav-item active" onclick="go(0)"><div class="nav-dot"></div>Overview</div>
+      <div class="nav-item" onclick="go(1)"><div class="nav-dot"></div>The Foundation</div>
+      <div class="nav-item" onclick="go(2)"><div class="nav-dot"></div>The Lever</div>
+      <div class="nav-item" onclick="go(3)"><div class="nav-dot"></div>The Commitment</div>
+      <div class="nav-item" onclick="go(4)"><div class="nav-dot"></div>The Multiplier</div>
+      <div class="nav-item" onclick="go(5)"><div class="nav-dot"></div>The Full Picture</div>
+      <div class="nav-item" onclick="go(6)"><div class="nav-dot"></div>Week One Playbook</div>
+    </div>
+    <div class="sidebar-footer">
+      <strong>Mudit Bhasin</strong><br>Director, Professional Services
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="header">
+      <div>
+        <div class="header-title">Velora Professional Services</div>
+        <div class="header-sub">Director Case Study · Three case studies. One operating model.</div>
+      </div>
+      <div class="header-stats">
+        <div class="hstat"><div class="hstat-val">15K+</div><div class="hstat-label">Nonprofits</div></div>
+        <div class="hstat"><div class="hstat-val">15%</div><div class="hstat-label">Current GM</div></div>
+        <div class="hstat"><div class="hstat-val">30%+</div><div class="hstat-label">Target GM</div></div>
+        <div class="hstat"><div class="hstat-val">100%</div><div class="hstat-label">Attach Target</div></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════
+         S1 — OVERVIEW
+    ═══════════════════════════════════ -->
+    <div class="slide active" id="s0">
+      <div class="content">
+        <div class="hero">Every customer who<br>succeeds is a customer<br>who <em>stays.</em></div>
+        <div class="tension">
+          Growth-efficient by design. Mission-driven by purpose.<br>
+          Where they align, we move fast. Where they conflict, we name it.
+        </div>
+        <div class="g2-55">
+          <div>
+            <div class="sh">Three case studies — one operating model</div>
+            <div class="cs-cards">
+              <div class="cs-card"><div class="cs-num">01</div><div><span class="cs-tag">Case Study 1</span><div class="cs-title">The Foundation</div><div class="cs-desc">Fix the margin model. Build the base everything else depends on. GM 15% → 30%+ sustained.</div></div></div>
+              <div class="cs-card"><div class="cs-num">02</div><div><span class="cs-tag">Case Study 2</span><div class="cs-title">The Lever</div><div class="cs-desc">Universal onboarding drives retention. Services becomes the growth engine. 50% → 100% attach.</div></div></div>
+              <div class="cs-card"><div class="cs-num">03</div><div><span class="cs-tag">Case Study 3</span><div class="cs-title">The Multiplier</div><div class="cs-desc">AI scales both without scaling headcount — compounding every month. Claude for PS.</div></div></div>
+            </div>
+            <div class="velora-note">Keela · Aplos · Raisely — serving <strong>15,000+ nonprofits</strong> globally</div>
+          </div>
+          <div>
+            <div class="sh">How we measure progress — across every initiative</div>
+            <div class="scorecard">
+              <div class="sc-cell"><div class="sc-dim">Margin Health</div><div class="sc-metric">GM%, effective hourly rate, cost per implementation</div></div>
+              <div class="sc-cell"><div class="sc-dim">Customer Outcomes</div><div class="sc-metric">NPS, time-to-first-value, 60-day retention rate</div></div>
+              <div class="sc-cell"><div class="sc-dim">Team Health</div><div class="sc-metric">Utilization, projects per specialist, team NPS</div></div>
+              <div class="sc-cell"><div class="sc-dim">Growth Enablement</div><div class="sc-metric">Services attach rate, GRR, expansion revenue</div></div>
+            </div>
+            <div class="sh">Assumptions — confirmed vs to validate in week 1</div>
+            <div class="tbl-wrap">
+              <table class="tbl">
+                <thead><tr><th>Confirmed from discovery</th><th>To validate — week 1</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="dot-g">$100/hr rate · 20-hr standard package</span></td><td><span class="dot-a">Specialist loaded cost (~$45/hr assumed)</span></td></tr>
+                  <tr><td><span class="dot-g">~50% services attach on new customers</span></td><td><span class="dot-a">Actual ACV per customer ($2K–$3K assumed)</span></td></tr>
+                  <tr><td><span class="dot-g">Served customers retain materially better</span></td><td><span class="dot-a">Exact retention delta — served vs unserved</span></td></tr>
+                  <tr><td><span class="dot-g">Pendo owned · AI Ops active · Fin live</span></td><td><span class="dot-a">Pendo milestone-journey build timeline</span></td></tr>
+                  <tr><td><span class="dot-g">Team carrying 30–40 projects each</span></td><td><span class="dot-a">GM% by product line — where drag lives</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════
+         S2 — THE FOUNDATION
+    ═══════════════════════════════════ -->
+    <div class="slide" id="s1">
+      <div class="content">
+        <div class="slide-title">The Foundation</div>
+        <div class="slide-sub">Three levers. One target: 30%+ GM sustained. Sequenced by speed and confidence.</div>
+        <div class="g2" style="gap:22px;">
+          <div class="col">
+            <div>
+              <div class="sh">Diagnosis — what's actually broken</div>
+              <div class="card" style="font-size:12px;color:var(--text-2);line-height:1.6;">
+                At $100/hr and 20 hours per project, GM should approach 30% — not sit at 15%. The gap lives in three places: <strong style="color:var(--text);">effective rate eroded by systematic discounting</strong>, hours lost to unscoped free work, and fixed-fee projects scoped for the average customer but delivered for the most complex one.
+                <div style="margin-top:9px;padding-top:9px;border-top:1px solid var(--border);font-weight:600;color:var(--text);font-size:11.5px;">The diagnostic question: is this systemic — everyone goes over on hours — or concentrated in specific projects or specialists? The answer changes the fix.</div>
+              </div>
+            </div>
+            <div>
+              <div class="sh">Week 1 data pull</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+                <div class="card-sm" style="font-size:11px;color:var(--text-2);">Hours sold vs burned — by project <strong style="color:var(--purple);">and by specialist</strong></div>
+                <div class="card-sm" style="font-size:11px;color:var(--text-2);">Effective rate after discounts — last 12 months</div>
+                <div class="card-sm" style="font-size:11px;color:var(--text-2);">GM% segmented by product line</div>
+                <div class="card-sm" style="font-size:11px;color:var(--text-2);">Fixed-fee projects where hours burned exceeded scope</div>
+              </div>
+              <div style="font-size:10.5px;color:var(--text-3);margin-top:5px;font-style:italic;">Where data doesn't exist in the PSA, specialist conversations and ride-alongs fill the gap.</div>
+            </div>
+            <div>
+              <div class="sh">Three levers — why this sequence</div>
+              <div class="lever">
+                <div class="lever-n">1</div>
+                <div class="lever-body">
+                  <div class="lever-why">First — stops the bleed immediately</div>
+                  <div class="lever-title">Pricing discipline</div>
+                  <div class="lever-desc">Discounts above 20% trigger a margin impact statement within 24hrs. PS Director makes the cost visible — Sales decides. Mission-aligned discounts for under-resourced customers are intentional and budgeted — separate from reactive deal-closing discounts. Offshore ruled out at 20-hour project sizes — coordination overhead consumes the saving.</div>
+                  <div class="lever-impact">+5–7% GM</div>
+                </div>
+              </div>
+              <div class="lever">
+                <div class="lever-n">2</div>
+                <div class="lever-body">
+                  <div class="lever-why">Second — structural cost improvement</div>
+                  <div class="lever-title">70/30 partner mix</div>
+                  <div class="lever-desc">Standard lower-complexity implementations assigned to partners from the start — not called in when projects go over. Internal specialists own all customer touchpoints. Same quality standard and project health threshold. Blended cost drops from ~$45/hr to ~$38/hr.</div>
+                  <div class="lever-impact">+3–5% GM</div>
+                </div>
+              </div>
+              <div class="lever">
+                <div class="lever-n">3</div>
+                <div class="lever-body">
+                  <div class="lever-why">Third — the compounding lever</div>
+                  <div class="lever-title">Claude for PS</div>
+                  <div class="lever-desc">Reduces delivery hours per implementation 45–75%. This is the lever that makes 30% GM a floor that keeps rising. Methodology standardized in month 1 — automation follows at day 45.</div>
+                  <div class="lever-impact">+8–10% GM</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col">
+            <div>
+              <div class="sh">3-month initiative plan — owners and accountability</div>
+              <div class="tbl-wrap">
+                <table class="tbl">
+                  <thead><tr><th>Initiative</th><th>M1</th><th>M2</th><th>M3</th><th>Owner</th></tr></thead>
+                  <tbody>
+                    <tr><td>Package scope — inclusions, exclusions, change order triggers</td><td><span class="tag tag-p">Start</span></td><td><span class="tag tag-g">Live</span></td><td>Measure</td><td style="color:var(--text-3);">PS Dir</td></tr>
+                    <tr><td>Discount governance — margin impact statement process</td><td><span class="tag tag-p">Start</span></td><td><span class="tag tag-g">Live</span></td><td>Embed</td><td style="color:var(--text-3);">PS Dir + Sales</td></tr>
+                    <tr><td>Partner ecosystem audit and first partner onboarded</td><td>Audit</td><td><span class="tag tag-a">Pilot</span></td><td><span class="tag tag-g">Live</span></td><td style="color:var(--text-3);">PS Dir</td></tr>
+                    <tr><td>Project health cadence — flag at 75% hours consumed</td><td><span class="tag tag-p">Start</span></td><td>Full team</td><td>Embedded</td><td style="color:var(--text-3);">PS Dir</td></tr>
+                    <tr><td>Claude for PS — delivery hour reduction</td><td>Scope</td><td>Build</td><td><span class="tag tag-g">Day 45</span></td><td style="color:var(--text-3);">PS Dir + AI Ops</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <div class="sh">Accountability — escalation path</div>
+              <div class="card" style="font-size:11.5px;color:var(--text-2);line-height:1.65;">
+                <strong style="color:var(--text);">Amber at 75% hours</strong> → PS Director notified within 24hrs &nbsp;·&nbsp; <strong style="color:var(--text);">Red</strong> → change order or descope within 48hrs, no exceptions &nbsp;·&nbsp; <strong style="color:var(--text);">Every exception logged</strong> → becomes the data that improves estimation over time
+              </div>
+            </div>
+            <div>
+              <div class="sh">Operating cadence — margin and quality reviewed together</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;">
+                <div class="card-sm"><div style="font-size:9.5px;font-weight:700;color:var(--purple);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px;">Weekly</div><div style="font-size:11px;color:var(--text-2);line-height:1.45;">Project health on every project. Two questions: on hours budget? Customer progressing? Never reviewed separately.</div></div>
+                <div class="card-sm"><div style="font-size:9.5px;font-weight:700;color:var(--purple);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px;">Bi-Weekly</div><div style="font-size:11px;color:var(--text-2);line-height:1.45;">Margin pulse — hours sold vs burned, effective rate, discount decisions. One number: tracking to 30%?</div></div>
+                <div class="card-sm"><div style="font-size:9.5px;font-weight:700;color:var(--purple);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px;">Monthly</div><div style="font-size:11px;color:var(--text-2);line-height:1.45;">Quality review — NPS by specialist and project type, partner vs internal. One fix, one recognition.</div></div>
+                <div class="card-sm"><div style="font-size:9.5px;font-weight:700;color:var(--purple);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:4px;">Quarterly</div><div style="font-size:11px;color:var(--text-2);line-height:1.45;">Full balanced scorecard. All four dimensions. Trajectory to 30%+ confirmed or adjusted.</div></div>
+              </div>
+            </div>
+            <div class="bq"><strong>The bold call:</strong> 30%+ GM by month 6. Three levers running simultaneously — pricing stops the bleed, partner mix improves blended cost, Claude for PS makes it compound. Anyone who promises 30% in 90 days on a newly diagnosed problem hasn't diagnosed it honestly.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════
+         S3 — THE LEVER
+    ═══════════════════════════════════ -->
+    <div class="slide" id="s2">
+      <div class="content">
+        <div class="slide-title">The Lever</div>
+        <div class="slide-sub">Half of new Keela customers onboard themselves. They churn faster. Universal onboarding changes that.</div>
+        <div class="g2" style="gap:22px;">
+          <div class="col">
+            <div>
+              <div class="sh">The universal onboarding model</div>
+              <div class="card-purple">
+                <div style="font-size:9.5px;font-weight:700;color:var(--purple);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:10px;">4 touchpoints · 2 hours specialist time · Pendo carries the journey between</div>
+                <div class="g2" style="gap:7px;margin-bottom:10px;">
+                  <div class="card-sm"><div style="font-size:9.5px;font-weight:700;color:var(--purple);margin-bottom:3px;">T1 · Kickoff — 30 min</div><div style="font-size:10.5px;color:var(--text-2);line-height:1.4;">Booked at point of signature. Goals set. All 4 touchpoints scheduled before the call ends.</div></div>
+                  <div class="card-sm"><div style="font-size:9.5px;font-weight:700;color:var(--purple);margin-bottom:3px;">T2 · Check-in 1 — 30 min</div><div style="font-size:10.5px;color:var(--text-2);line-height:1.4;">Timed to first natural friction point. Specialist reviews Pendo progress before the call.</div></div>
+                  <div class="card-sm"><div style="font-size:9.5px;font-weight:700;color:var(--purple);margin-bottom:3px;">T3 · Check-in 2 — 30 min</div><div style="font-size:10.5px;color:var(--text-2);line-height:1.4;">Pre-launch readiness. Natural expansion moment — needs surface here organically.</div></div>
+                  <div class="card-sm"><div style="font-size:9.5px;font-weight:700;color:var(--purple);margin-bottom:3px;">T4 · Launch sign-off — 30 min</div><div style="font-size:10.5px;color:var(--text-2);line-height:1.4;">Milestone-based completion — all Pendo steps reached. NPS collected at peak positive moment.</div></div>
+                </div>
+                <div style="font-size:10.5px;color:var(--text-2);line-height:1.55;padding-top:9px;border-top:1px solid var(--purple-br);"><span style="color:var(--purple);font-weight:600;">Pendo</span> guides customers between touchpoints · <span style="color:var(--purple);font-weight:600;">Day-3 nudge</span> if no login detected · <span style="color:var(--purple);font-weight:600;">Fin</span> introduced at day 45 for between-touchpoint questions</div>
+              </div>
+            </div>
+            <div>
+              <div class="sh">Resourcing — no new headcount at launch</div>
+              <div class="card" style="font-size:11.5px;color:var(--text-2);line-height:1.6;">Onboarding time distributed across existing specialists — ~25 hrs/month each. Together: <strong style="color:var(--text);">one FTE equivalent</strong>. Works because Pendo carries the self-serve journey — specialist time is the 4 touchpoints only. Existing loads undisrupted. Dedicated role justified by ROI data, not assumed in advance.</div>
+            </div>
+            <div>
+              <div class="sh">Day-30 MVP — 5 things, not 20</div>
+              <div class="mvp"><div class="mvp-n">1</div><div><div class="mvp-t">Package defined and closed</div><div class="mvp-d">Inclusions, exclusions, completion = all Pendo milestones + 4 touchpoints. Week 1 — not by committee.</div></div></div>
+              <div class="mvp"><div class="mvp-n">2</div><div><div class="mvp-t">Kickoff booked at signature</div><div class="mvp-d">Required CRM field before deal closes. Customer has calendar invite before first login.</div></div></div>
+              <div class="mvp"><div class="mvp-n">3</div><div><div class="mvp-t">Pendo journey live</div><div class="mvp-d">Milestone-gated guidance ready at launch. If not ready — we don't launch. Day 45 contingency.</div></div></div>
+              <div class="mvp"><div class="mvp-n">4</div><div><div class="mvp-t">Pilot with first 10 customers</div><div class="mvp-d">Real hours tracked. Tells us what 2 hours actually means before scaling to 50/month.</div></div></div>
+              <div class="mvp"><div class="mvp-n">5</div><div><div class="mvp-t">Retention baseline established</div><div class="mvp-d">Served vs unserved — last 12 months. Without it we can't prove the program works at day 90.</div></div></div>
+            </div>
+          </div>
+          <div class="col">
+            <div>
+              <div class="sh">The revenue math</div>
+              <div class="tbl-wrap" style="margin-bottom:8px;">
+                <table class="tbl">
+                  <thead><tr><th>Scenario</th><th>ACV</th><th>ARR Protected/yr</th><th>Cost/yr</th><th>ROI</th></tr></thead>
+                  <tbody>
+                    <tr><td>Conservative</td><td>$2,000</td><td style="color:var(--green);font-weight:600;">$78,000</td><td>$27,000</td><td style="color:var(--green);font-weight:700;">~3x</td></tr>
+                    <tr><td>Optimistic</td><td>$3,000</td><td style="color:var(--green);font-weight:600;">$117,000</td><td>$27,000</td><td style="color:var(--green);font-weight:700;">~4.5x</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div style="font-size:10.5px;color:var(--text-3);margin-bottom:9px;">ACV based on Keela's published pricing. Program cost = 25 customers × 2hrs × $45/hr. Both validated week 1.</div>
+              <div class="card-green" style="font-size:11.5px;color:var(--text-2);line-height:1.6;">
+                <strong style="color:var(--text);">The full CFO picture — two separate numbers:</strong>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;margin-bottom:8px;">
+                  <div style="background:var(--surface);border:1px solid var(--green-br);border-radius:7px;padding:9px 11px;">
+                    <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--red);margin-bottom:4px;">Short-term hit</div>
+                    <div style="font-size:11px;color:var(--text-2);line-height:1.5;">25 customers × $2,000 implementation fee = <strong style="color:var(--text);">$50,000/month foregone</strong> — $600K annualized. This is real and we are not hiding it.</div>
+                  </div>
+                  <div style="background:var(--surface);border:1px solid var(--green-br);border-radius:7px;padding:9px 11px;">
+                    <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--green);margin-bottom:4px;">Program delivery cost</div>
+                    <div style="font-size:11px;color:var(--text-2);line-height:1.5;">25 customers × 2hrs × $45/hr = <strong style="color:var(--text);">$27,000/year</strong>. The ROI table above is against this number — ~3x conservative, ~4.5x optimistic.</div>
+                  </div>
+                </div>
+                <strong style="color:var(--text);">The CFO question to answer:</strong> What does it cost when a customer churns in month 3 because they never got onboarded? At $2,000 ACV plus the cost to replace them — the $600K hit pays back through GRR improvement at month 4–6 and expansion services revenue replacing the implementation line over time.
+              </div>
+            </div>
+            <div>
+              <div class="sh">30-day critical path</div>
+              <div class="tbl-wrap">
+                <table class="tbl">
+                  <thead><tr><th>Week</th><th>Milestones</th><th>Owner</th></tr></thead>
+                  <tbody>
+                    <tr><td>Wk 1</td><td>Package closed · baseline pulled · leadership alignment · Pendo audit</td><td style="color:var(--text-3);">PS Dir</td></tr>
+                    <tr><td>Wk 2</td><td>Templates built · CRM field updated · Pendo v1 in build · capacity allocated</td><td style="color:var(--text-3);">PS Dir + AI Ops</td></tr>
+                    <tr><td>Wk 3</td><td>Pendo QA live · sales attach active · marketing updated</td><td style="color:var(--text-3);">AI Ops + Mktg</td></tr>
+                    <tr><td>Wk 4</td><td>Pilot — first 10 customers · KPI dashboard live · 30-day review</td><td style="color:var(--text-3);">PS Dir</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+            <div>
+              <div class="sh">Top risks</div>
+              <div style="display:flex;flex-direction:column;gap:5px;">
+                <div style="display:flex;gap:7px;align-items:flex-start;font-size:11px;padding:7px 10px;background:var(--surface);border:1px solid var(--border);border-radius:7px;box-shadow:var(--shadow-sm);"><span class="tag tag-r" style="flex-shrink:0;margin-top:1px;">High</span><span><strong style="color:var(--text);">Sales doesn't attach at close</strong> — CRM required field + sales leadership aligned week 1</span></div>
+                <div style="display:flex;gap:7px;align-items:flex-start;font-size:11px;padding:7px 10px;background:var(--surface);border:1px solid var(--border);border-radius:7px;box-shadow:var(--shadow-sm);"><span class="tag tag-r" style="flex-shrink:0;margin-top:1px;">High</span><span><strong style="color:var(--text);">Pendo not ready day 30</strong> — delay to day 45, model unchanged</span></div>
+                <div style="display:flex;gap:7px;align-items:flex-start;font-size:11px;padding:7px 10px;background:var(--surface);border:1px solid var(--border);border-radius:7px;box-shadow:var(--shadow-sm);"><span class="tag tag-a" style="flex-shrink:0;margin-top:1px;">Med</span><span><strong style="color:var(--text);">Package scope never closes</strong> — PS Director owns this, week 1</span></div>
+                <div style="display:flex;gap:7px;align-items:flex-start;font-size:11px;padding:7px 10px;background:var(--surface);border:1px solid var(--border);border-radius:7px;box-shadow:var(--shadow-sm);"><span class="tag tag-a" style="flex-shrink:0;margin-top:1px;">Med</span><span><strong style="color:var(--text);">No clean retention baseline</strong> — manual pull from last 12 months</span></div>
+              </div>
+            </div>
+            <div class="card-purple">
+              <div style="font-size:9.5px;font-weight:700;color:var(--purple);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:7px;">The commitment</div>
+              <div class="quote" style="font-size:14px;">100% attach is the standard. Path: 70% by day 60 → 90% by day 90 → 100% by month 6. The destination doesn't move.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════
+         S4 — THE COMMITMENT
+    ═══════════════════════════════════ -->
+    <div class="slide" id="s3">
+      <div class="content">
+        <div class="slide-title">The Commitment</div>
+        <div class="slide-sub">Leading and lagging indicators at 30, 60, and 90 days. The 60-day check is a real decision point — not a progress update.</div>
+        <div class="g3" style="margin-bottom:18px;">
+          <div class="card">
+            <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--purple);margin-bottom:3px;">Day 30</div>
+            <div style="font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--text);margin-bottom:12px;">Did we launch?</div>
+            <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--green);margin-bottom:7px;">Leading indicators only</div>
+            <div style="display:flex;flex-direction:column;gap:7px;">
+              <div><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:2px;"><span style="color:var(--text-2);">Program launched</span><span style="color:var(--green);font-weight:700;">Go / No-go</span></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:2px;"><span style="color:var(--text-2);">Attach motion live in CRM</span><span style="color:var(--purple);font-weight:600;">100%</span></div><div class="pbar"><div class="pfill" style="width:100%"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:2px;"><span style="color:var(--text-2);">Pilot customers onboarded</span><span style="color:var(--purple);font-weight:600;">10</span></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:2px;"><span style="color:var(--text-2);">Kickoff scheduling rate</span><span style="color:var(--purple);font-weight:600;">100%</span></div><div class="pbar"><div class="pfill" style="width:100%"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:11.5px;"><span style="color:var(--text-2);">Retention baseline established</span><span style="color:var(--green);font-weight:700;">✓</span></div></div>
+            </div>
+          </div>
+          <div class="card" style="border-color:var(--amber-br);">
+            <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--amber);margin-bottom:3px;">Day 60 — Decision Point</div>
+            <div style="font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--text);margin-bottom:12px;">Is it working?</div>
+            <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--green);margin-bottom:7px;">Leading indicators</div>
+            <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:10px;">
+              <div><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:2px;"><span style="color:var(--text-2);">Attach rate at close</span><span style="color:var(--purple);font-weight:600;">70%</span></div><div class="pbar"><div class="pfill" style="width:70%"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:2px;"><span style="color:var(--text-2);">Onboarding completion rate</span><span style="color:var(--purple);font-weight:600;">60%</span></div><div class="pbar"><div class="pfill" style="width:60%"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:2px;"><span style="color:var(--text-2);">Check-in completion rate</span><span style="color:var(--purple);font-weight:600;">85%</span></div><div class="pbar"><div class="pfill" style="width:85%"></div></div></div>
+            </div>
+            <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-3);margin-bottom:7px;">First lagging signals</div>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;"><span style="color:var(--text-2);">Pilot cohort NPS</span><span style="color:var(--green);font-weight:600;">8+ / 10</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;"><span style="color:var(--text-2);">Support ticket volume</span><span style="color:var(--green);font-weight:600;">↓ vs unserved</span></div>
+            </div>
+            <div style="padding:8px;background:var(--amber-bg);border-radius:6px;border:1px solid var(--amber-br);font-size:10.5px;color:var(--text-2);">If 2 of 3 leading indicators off track — we adjust before scaling. Not at month 6 when it's irreversible.</div>
+          </div>
+          <div class="card-purple">
+            <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--purple);margin-bottom:3px;">Day 90 — The 90-in-90</div>
+            <div style="font-family:'Playfair Display',serif;font-size:17px;font-weight:700;color:var(--text);margin-bottom:12px;">Milestone, not destination</div>
+            <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--green);margin-bottom:7px;">Leading indicators</div>
+            <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:10px;">
+              <div><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:2px;"><span style="color:var(--text-2);">Attach rate</span><span style="color:var(--purple);font-weight:700;">90% → 100% M6</span></div><div class="pbar"><div class="pfill" style="width:90%"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:11.5px;margin-bottom:2px;"><span style="color:var(--text-2);">Completion rate</span><span style="color:var(--purple);font-weight:600;">75%</span></div><div class="pbar"><div class="pfill" style="width:75%"></div></div></div>
+              <div><div style="display:flex;justify-content:space-between;font-size:11.5px;"><span style="color:var(--text-2);">Hours per implementation</span><span style="color:var(--green);font-weight:600;">−25% vs baseline</span></div></div>
+            </div>
+            <div style="font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--text-3);margin-bottom:7px;">Lagging indicators</div>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;"><span style="color:var(--text-2);">60-day churn — onboarded cohort</span><span style="color:var(--green);font-weight:600;">↓ vs baseline</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;"><span style="color:var(--text-2);">Expansion services revenue</span><span style="color:var(--green);font-weight:600;">First signal</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:11.5px;"><span style="color:var(--text-2);">GM% trajectory</span><span style="color:var(--green);font-weight:600;">On track to 30%+</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="sh">Month 6 — where the model is fully operating</div>
+        <div class="g4" style="margin-bottom:10px;">
+          <div class="kpi"><div class="kpi-v">30%+</div><div class="kpi-m">Gross Margin</div><div class="kpi-t">Sustained floor · Month 6</div></div>
+          <div class="kpi"><div class="kpi-v">100%</div><div class="kpi-m">Services Attach</div><div class="kpi-t">The standard · Month 6</div></div>
+          <div class="kpi"><div class="kpi-v">+15pts</div><div class="kpi-m">Services NPS</div><div class="kpi-t">vs baseline established week 1</div></div>
+          <div class="kpi"><div class="kpi-v">−40%</div><div class="kpi-m">Admin Hours / Project</div><div class="kpi-t">Shifted to guidance work · Month 6</div></div>
+        </div>
+        <div style="font-size:11px;color:var(--text-3);font-style:italic;">−40% refers to administrative hours — not customer-facing time. Freed capacity directed to higher-value guidance work based on business need and what data shows at month 6.</div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════
+         S5 — THE MULTIPLIER
+    ═══════════════════════════════════ -->
+    <div class="slide" id="s4">
+      <div class="content">
+        <div class="slide-title">The Multiplier</div>
+        <div class="slide-sub">Same team. Twice the customer impact. AI handles what's repetitive — specialists own what's human.</div>
+        <div class="g2" style="gap:22px;">
+          <div class="col">
+            <div class="ns-banner">"Every Velora PS specialist delivers twice the customer impact in the same hours — because AI handles the repetitive work and every specialist walks into every customer interaction fully prepared."</div>
+            <div>
+              <div class="sh">People · Process · Technology — top initiative under each</div>
+              <div class="ppt-lever" style="margin-bottom:7px;">
+                <div class="ppt-lever-tag">People lever</div>
+                <div class="ppt-lever-title">Role redesign — from configurers to guides</div>
+                <div class="ppt-lever-desc">Shift performance metrics from hours delivered to customer outcomes — NPS, time-to-value, expansions identified. When success is defined as outcomes, AI becomes an ally not a threat.</div>
+                <div class="ppt-lever-why">Highest leverage: changes the incentive structure. Every other initiative gets easier.</div>
+              </div>
+              <div class="ppt-lever" style="margin-bottom:7px;">
+                <div class="ppt-lever-tag">Process lever</div>
+                <div class="ppt-lever-title">Standardized delivery methodology</div>
+                <div class="ppt-lever-desc">One playbook, every implementation. Discovery template, configuration checklist, milestone framework, handoff protocol. Standardized in month 1.</div>
+                <div class="ppt-lever-why">Highest leverage: prerequisite for everything. You cannot automate a process that doesn't exist consistently.</div>
+              </div>
+              <div class="ppt-lever">
+                <div class="ppt-lever-tag">Technology lever — primary initiative</div>
+                <div class="ppt-lever-title">Claude for PS — 4 connected skills · Day 45</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0;">
+                  <div class="skill"><div class="skill-t">Pre-call briefing</div><div class="skill-d">Pendo + CRM + notes → Slack 15min before every touchpoint.</div><div class="skill-s">Saves 3–5 hrs/week</div></div>
+                  <div class="skill"><div class="skill-t">Discovery brief generator</div><div class="skill-d">Call transcript → project brief. Specialist reviews in 15 min.</div><div class="skill-s">2 hrs → 15 min</div></div>
+                  <div class="skill"><div class="skill-t">Data import transformer</div><div class="skill-d">Customer file → Claude maps, cleans, outputs import-ready.</div><div class="skill-s">4–6 hrs → 30 min</div></div>
+                  <div class="skill"><div class="skill-t">Documentation generator</div><div class="skill-d">Go-live: auto-generates summary, handoff doc, confirmation.</div><div class="skill-s">2–4 hrs → 30 min</div></div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;padding-top:9px;border-top:1px solid var(--border);">
+                  <div style="text-align:center;"><div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--green);">9–15 hrs</div><div style="font-size:9.5px;color:var(--text-3);">saved per implementation</div></div>
+                  <div style="text-align:center;background:var(--purple-bg);border-radius:7px;padding:5px;"><div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--purple);">$243K</div><div style="font-size:9.5px;color:var(--purple);font-weight:600;">annual margin improvement</div></div>
+                  <div style="text-align:center;"><div style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--green);">Day 45</div><div style="font-size:9.5px;color:var(--text-3);">first skill in production</div></div>
+                </div>
+                <div class="ppt-lever-why" style="margin-top:7px;">Highest leverage: highest confidence, fastest time to value, directly addresses all 5 manual work items the case study names.</div>
+              </div>
+            </div>
+          </div>
+          <div class="col">
+            <div>
+              <div class="sh">Phase 2 — enabled by Claude for PS</div>
+              <div class="card-sm" style="margin-bottom:7px;">
+                <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:3px;">Customer Health Predictor</div>
+                <div style="font-size:11px;color:var(--text-2);line-height:1.5;margin-bottom:5px;">Claude reads Pendo, CRM, and Fin support volume weekly. Not descriptive — predictive. Surfaces churn risk before the next scheduled touchpoint. No specialist carrying 35–40 customers can proactively monitor every relationship. This does it automatically.</div>
+                <span class="tag tag-a">Scoped day 31–60 · Live day 90</span>
+              </div>
+              <div class="card-sm">
+                <div style="font-size:12px;font-weight:700;color:var(--text);margin-bottom:3px;">Fin as the onboarding layer</div>
+                <div style="font-size:11px;color:var(--text-2);line-height:1.5;margin-bottom:5px;">Extend Fin from support-only to implementation-active. Between the 4 touchpoints, Fin answers configuration questions and alerts the specialist when a customer is stuck. Same infrastructure — new use case. No new vendor or budget.</div>
+                <span class="tag tag-a">Scoped day 31–60 · Pilot day 90</span>
+              </div>
+            </div>
+            <div>
+              <div class="sh">30 / 60 / 90 execution — PS Director owns all milestones</div>
+              <div class="tl-strip">
+                <div class="tl-phase"><div class="tl-head">Days 1–30 · Foundation</div><div class="tl-item">Individual convos — every specialist</div><div class="tl-item">Methodology documented</div><div class="tl-item">Pre-call briefing scoped</div><div class="tl-item">Baselines established week 1</div></div>
+                <div class="tl-phase"><div class="tl-head">Days 31–60 · Automation</div><div class="tl-item">Pre-call briefing live week 5</div><div class="tl-item">Brief generator + import transformer</div><div class="tl-item">Health Predictor scoped</div><div class="tl-item">Fin extension scoped with product</div></div>
+                <div class="tl-phase"><div class="tl-head">Days 61–90 · Scale</div><div class="tl-item">Documentation generator live</div><div class="tl-item">Health Predictor live</div><div class="tl-item">Fin pilot — 10 customers</div><div class="tl-item">Productivity vs baseline measured</div></div>
+              </div>
+            </div>
+            <div>
+              <div class="sh">Building AI fluency — without mandating it</div>
+              <div class="g3" style="gap:7px;margin-bottom:9px;">
+                <div class="adopt"><div class="adopt-num">1</div><div class="adopt-t">Design for the first experience</div><div class="adopt-d">Make the tool undeniably useful in the first interaction. A specialist who delivers their best call after one briefing doesn't need convincing to use it again.</div></div>
+                <div class="adopt"><div class="adopt-num">2</div><div class="adopt-t">Peer proof over mandate</div><div class="adopt-d">Month 2: early adopters share results with the full team. In a small tenured team, peer credibility drives adoption faster than any leadership ask.</div></div>
+                <div class="adopt"><div class="adopt-num">3</div><div class="adopt-t">Culture infrastructure</div><div class="adopt-d">Shared async channel — specialists post what worked and what didn't. Creates the osmosis a distributed team doesn't get naturally.</div></div>
+              </div>
+              <div class="pioneer">
+                <div class="pioneer-l">🏆 AI Pioneer Program</div>
+                <div class="pioneer-t">Meaningful recognition for early adopters</div>
+                <div class="pioneer-d">Specialists who document measurable AI-driven time savings are publicly recognized at all-hands and given first access to new tools. Where possible, a dedicated learning budget to deepen their AI skills.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════
+         S6 — THE FULL PICTURE
+    ═══════════════════════════════════ -->
+    <div class="slide" id="s5">
+      <div class="content">
+        <div class="slide-title">The Full Picture</div>
+        <div class="slide-sub">Three case studies. One operating model. Each initiative makes the others stronger.</div>
+        <div class="connect-wrap" style="margin-bottom:18px;">
+          <div class="connect-box"><div class="connect-num">01</div><div class="connect-title">The Foundation</div><div class="connect-desc">Pricing discipline + partner mix + Claude for PS → 30%+ GM floor by month 6. Enables everything.</div></div>
+          <div class="connect-arr">→</div>
+          <div class="connect-box"><div class="connect-num">02</div><div class="connect-title">The Lever</div><div class="connect-desc">Universal onboarding → 100% attach → GRR improvement → proves PS is a growth engine.</div></div>
+          <div class="connect-arr">→</div>
+          <div class="connect-box"><div class="connect-num">03</div><div class="connect-title">The Multiplier</div><div class="connect-desc">Claude for PS → <strong style="color:var(--purple);">$243K annual margin improvement</strong> → same team, more capacity. CS1 and CS2 compound.</div></div>
+        </div>
+        <div class="g2" style="gap:20px;">
+          <div>
+            <div class="sh">Assumptions and risks — sorted by severity</div>
+            <div class="risk-hd"><span>Assumption / Risk</span><span>Severity</span><span>Mitigation</span></div>
+            <div class="risk-row"><span style="color:var(--text);font-weight:500;">Exec pre-alignment on free onboarding model before week 1</span><span class="tag tag-r">Critical</span><span style="color:var(--text-2);">Pre-conversation with VP CX — arrive with directional alignment, not a question</span></div>
+            <div class="risk-row"><span style="color:var(--text);font-weight:500;">Key specialist attrition during transition</span><span class="tag tag-r">Critical</span><span style="color:var(--text-2);">Week 1 individual conversations — specific retention commitments before any changes announced</span></div>
+            <div class="risk-row"><span style="color:var(--text);font-weight:500;">AI Ops capacity to deliver roadmap alongside existing priorities</span><span class="tag tag-r">Critical</span><span style="color:var(--text-2);">Dedicated AI Ops capacity agreed week 1 — committed allocation, not best effort</span></div>
+            <div class="risk-row"><span style="color:var(--text);font-weight:500;">Retention baseline data exists in sufficient form</span><span class="tag tag-a">High</span><span style="color:var(--text-2);">Manual pull from last 12 months if PSA data incomplete — directional is sufficient</span></div>
+            <div class="risk-row"><span style="color:var(--text);font-weight:500;">Pendo configurable for milestone-gated journeys within 30 days</span><span class="tag tag-a">High</span><span style="color:var(--text-2);">Audit week 1 — if not ready by day 30, launch delayed to day 45, model unchanged</span></div>
+            <div class="risk-row"><span style="color:var(--text);font-weight:500;">Qualified partner ecosystem exists for 70/30 mix</span><span class="tag tag-a">Medium</span><span style="color:var(--text-2);">Week 1 audit — if unavailable, Claude for PS becomes the primary margin lever</span></div>
+            <div class="risk-row"><span style="color:var(--text);font-weight:500;">ACV ($2K–$3K) and churn delta assumptions hold at validation</span><span class="tag tag-a">Medium</span><span style="color:var(--text-2);">Validated from CRM data week 1 — CS2 model updated before full launch</span></div>
+          </div>
+          <div class="col">
+            <div class="mission">
+              <div class="mission-l">Mission alignment commitment</div>
+              <div class="quote-sm">"Every initiative in this proposal was evaluated against two criteria: does it improve Velora's financial sustainability, and does it improve the customer's experience? Where they conflict, we named the tension. Where they align, we moved fast."</div>
+            </div>
+            <div>
+              <div class="sh">What success looks like at 12 months</div>
+              <div class="success-item"><div class="check">✓</div><div><div class="si-t">Commercial outcome</div><div class="si-d">30%+ GM sustained. Implementation becomes the door opener — expansion services is the revenue line.</div></div></div>
+              <div class="success-item"><div class="check">✓</div><div><div class="si-t">People leadership</div><div class="si-d">Team engaged, trusted, using AI fluently. No key attrition. AI Pioneer Program producing results.</div></div></div>
+              <div class="success-item"><div class="check">✓</div><div><div class="si-t">Cross-functional collaboration</div><div class="si-d">Sales at 100% attach. Product aligned on Fin. AI Ops delivering. Finance validating the model.</div></div></div>
+              <div class="success-item"><div class="check">✓</div><div><div class="si-t">Customer outcomes</div><div class="si-d">NPS +15pts. Every new customer onboarded. GRR improving. Specialists are referenceable.</div></div></div>
+            </div>
+            <div class="card-purple">
+              <div class="quote-sm" style="margin-bottom:8px;">"In 90 days Velora PS is on a confirmed path to 30%+ GM, every new customer is onboarded with a structured program, and the team is more capable and less stretched than when we started. That's not three wins. That's one."</div>
+              <div style="font-size:10.5px;color:var(--text-3);">Each case study delivers against the brief — 3-month margin plan, 30-day launch program, and AI strategy with 30/60/90 execution plan.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════
+         S7 — WEEK ONE PLAYBOOK
+    ═══════════════════════════════════ -->
+    <div class="slide" id="s6">
+      <div class="content">
+        <div class="slide-title">Week One Playbook</div>
+        <div class="slide-sub">Five days of decisions and conversations that every other initiative depends on.</div>
+        <div class="g5" style="margin-bottom:18px;">
+          <div class="day"><div class="day-n">1</div><div class="day-t">Monday</div><div class="day-items"><div><span>→</span>Individual conversation with every specialist — their agenda, not mine</div><div><span>→</span>Hours sold vs burned — by project and by specialist</div><div><span>→</span>Discount log — last 12 months</div></div></div>
+          <div class="day"><div class="day-n">2</div><div class="day-t">Tuesday</div><div class="day-items"><div><span>→</span>Ride-along on 2 live implementations — where does time actually go</div><div><span>→</span>GM% by product line — which brand is the primary drag</div><div><span>→</span>Pendo audit — current state, realistic build timeline</div></div></div>
+          <div class="day hl"><div class="day-n">3</div><div class="day-t">Wednesday</div><div class="day-items"><div><span>→</span><strong>Leadership alignment</strong> — VP CX, Sales leadership, CFO or Finance lead. Walking in with a recommendation, not a question.</div><div><span>→</span>AI Ops — dedicated capacity agreed for 90 days</div></div></div>
+          <div class="day"><div class="day-n">4</div><div class="day-t">Thursday</div><div class="day-items"><div><span>→</span>Retention baseline pull — served vs unserved, last 12 months</div><div><span>→</span>Partner ecosystem audit begins</div><div><span>→</span>Pre-call briefing scoped with AI Ops — build starts this week</div></div></div>
+          <div class="day"><div class="day-n">5</div><div class="day-t">Friday</div><div class="day-items"><div><span>→</span><strong>Diagnostic summary</strong> — assumptions confirmed or revised, documented in writing</div><div><span>→</span>90-day plan confirmed or revised</div><div><span>→</span>Shared with VP CX by end of day</div></div></div>
+        </div>
+        <div class="g2" style="gap:16px;margin-bottom:14px;">
+          <div class="card">
+            <div class="sh">What week 1 data may change</div>
+            <div style="font-size:11.5px;color:var(--text-2);line-height:1.75;">
+              · Which margin lever we pull first — discounting, scoping, or people<br>
+              · Whether partner ecosystem exists — if not, Claude for PS is the primary lever<br>
+              · CS2 financial model — ACV and churn delta updated with real numbers<br>
+              · Pendo timeline — day 30 or day 45 contingency<br>
+              · 90-day plan sequencing — data wins over assumptions
+            </div>
+          </div>
+          <div class="card">
+            <div class="sh">What doesn't change regardless</div>
+            <div style="font-size:11.5px;color:var(--text-2);line-height:1.75;">
+              · 30%+ GM is the target — levers may shift, destination doesn't<br>
+              · Universal onboarding is the right model — package may tighten<br>
+              · Claude for PS starts building week 3 — AI is the compounding lever<br>
+              · The team comes first — listen before building anything<br>
+              · 100% attach is the standard — path is phased, destination is not
+            </div>
+          </div>
+        </div>
+        <div class="g2" style="gap:16px;">
+          <div class="bq"><strong>The operating thesis:</strong> The plan on this page will change. The commitments won't. Week 1 is where assumptions meet reality — and where this presentation earns its right to become a plan.</div>
+          <div class="mission">
+            <div class="mission-l">Why the urgency is real</div>
+            <div style="font-size:12.5px;color:var(--text);line-height:1.55;">Every week we delay a better onboarding model is another cohort of customers who don't get the support they need to succeed. The urgency is commercial and mission-driven.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const navItems = document.querySelectorAll('.nav-item');
+const slides = document.querySelectorAll('.slide');
+let cur = 0;
+function go(n) {
+  slides[cur].classList.remove('active');
+  navItems[cur].classList.remove('active');
+  cur = ((n % slides.length) + slides.length) % slides.length;
+  slides[cur].classList.add('active');
+  navItems[cur].classList.add('active');
+  slides[cur].querySelector('.content').scrollTop = 0;
+}
+document.addEventListener('keydown', e => {
+  if (['ArrowRight','ArrowDown',' '].includes(e.key)) { e.preventDefault(); go(cur+1); }
+  if (['ArrowLeft','ArrowUp'].includes(e.key)) { e.preventDefault(); go(cur-1); }
+});
+</script>
+</body>
+</html>
